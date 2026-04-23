@@ -92,6 +92,4 @@ Contributions are welcome! If you have ideas for new features or improvements, f
 ---
 
 ## 📧 Contact
-Developed by **Suraj Yadav** - [asurajyadav2001@gmail.com](mailto:asurajyadav2001@gmail.com)
-
-*Built with ❤️ using React and Google AI Studio.*
+Developed by **Suraj Yadav** - 
