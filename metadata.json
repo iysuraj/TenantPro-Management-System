@@ -1,0 +1,7 @@
+{
+  "name": "TenantPro",
+  "description": "A comprehensive tenant management system for landlords to track tenants, rent payments, and property performance.",
+  "requestFramePermissions": [
+    "notifications"
+  ]
+}

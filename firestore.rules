@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isLandlord(landlordId) {
+      return isAuthenticated() && request.auth.uid == landlordId;
+    }
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Landlord: { uid, email, displayName, createdAt }
+    // Tenant: { landlordId, name, phone, roomNumber, rentAmount, deposit, idProof, status, createdAt }
+    // Payment: { tenantId, landlordId, amount, date, month, year, status }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidLandlord(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string && data.email is string;
+    }
+    function isValidTenant(data) {
+      return data.keys().hasAll(['landlordId', 'name', 'roomNumber', 'rentAmount']) &&
+             data.landlordId is string && data.name is string &&
+             data.name.size() > 0 && data.name.size() < 100 &&
+             data.roomNumber is string && data.rentAmount is number &&
+             data.rentAmount >= 0;
+    }
+    function isValidPayment(data) {
+      return data.keys().hasAll(['tenantId', 'landlordId', 'amount', 'date', 'month', 'year']) &&
+             data.tenantId is string && data.landlordId is string &&
+             data.amount is number && data.amount >= 0 &&
+             data.month is string && data.year is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /landlords/{landlordId} {
+      allow read: if isOwner(landlordId);
+      allow create: if isOwner(landlordId) && isValidLandlord(request.resource.data);
+      allow update: if isOwner(landlordId) && isValidLandlord(request.resource.data);
+      allow delete: if false; // Landlords cannot delete their profile for now
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if isLandlord(resource.data.landlordId);
+      allow create: if isLandlord(request.resource.data.landlordId) && isValidTenant(request.resource.data);
+      allow update: if isLandlord(resource.data.landlordId) && isValidTenant(request.resource.data);
+      allow delete: if isLandlord(resource.data.landlordId);
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isLandlord(resource.data.landlordId);
+      allow create: if isLandlord(request.resource.data.landlordId) && isValidPayment(request.resource.data);
+      allow update: if isLandlord(resource.data.landlordId) && isValidPayment(request.resource.data);
+      allow delete: if isLandlord(resource.data.landlordId);
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Landlord": {
+      "title": "Landlord",
+      "description": "A property owner or manager.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "A person renting a property.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "landlordId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "rentAmount": { "type": "number" },
+        "deposit": { "type": "number" },
+        "idProof": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["landlordId", "name", "roomNumber", "rentAmount"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "A rent payment record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "landlordId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "month": { "type": "string" },
+        "year": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "pending"] }
+      },
+      "required": ["tenantId", "landlordId", "amount", "date", "month", "year"]
+    }
+  },
+  "firestore": {
+    "/landlords/{landlordId}": {
+      "schema": "Landlord",
+      "description": "Landlord profile data"
+    },
+    "/tenants/{tenantId}": {
+      "schema": "Tenant",
+      "description": "Tenant records"
+    },
+    "/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "Rent payment history"
+    }
+  }
+}
